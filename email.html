@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Notifications - Nasieku Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-circle {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-circle span {
+            color: #e91e63;
+            font-size: 1.5em;
+            font-weight: 900;
+            font-family: Georgia, serif;
+        }
+        .back-btn {
+            background: white;
+            color: #e91e63;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+        .container {
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .tab {
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #555;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            border-color: transparent;
+        }
+        .email-preview {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+        .email-preview.active {
+            display: block;
+        }
+        /* EMAIL HEADER */
+        .email-meta {
+            background: #f8f8f8;
+            padding: 15px 25px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.85em;
+            color: #555;
+        }
+        .email-meta p {
+            margin-bottom: 5px;
+        }
+        .email-meta span {
+            font-weight: bold;
+            color: #333;
+        }
+        /* EMAIL BODY */
+        .email-body {
+            padding: 0;
+        }
+        .email-header-banner {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .email-header-banner .store-logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+        .email-header-banner .store-logo span {
+            color: #e91e63;
+            font-size: 1.8em;
+            font-weight: 900;
+            font-family: Georgia, serif;
+        }
+        .email-header-banner h2 {
+            font-size: 1.3em;
+        }
+        .email-content {
+            padding: 30px;
+        }
+        .status-icon {
+            text-align: center;
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        .email-content h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .email-content p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .order-details {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .order-details h4 {
+            color: #e91e63;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9em;
+        }
+        .order-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            color: #e91e63;
+        }
+        .delivery-steps {
+            margin: 20px 0;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+        .step-icon.done {
+            background: #43e97b;
+        }
+        .step-icon.active {
+            background: #ffa726;
+        }
+        .step-icon.pending {
+            background: #e0e0e0;
+        }
+        .step-text h4 {
+            font-size: 0.95em;
+            color: #333;
+        }
+        .step-text p {
+            font-size: 0.8em;
+            color: #888;
+            margin: 0;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+        }
+        .email-footer {
+            background: #333;
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 0.8em;
+        }
+        .email-footer p {
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        .payment-badge {
+            background: #43e97b;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <div class="logo-circle">
+                <span>N</span>
+            </div>
+            <div style="color:white;">
+                <strong>Nasieku Store</strong>
+            </div>
+        </div>
+        <a href="index.html" class="back-btn">🛍️ Back to Store</a>
+    </div>
+
+    <div class="container">
+
+        <!-- TABS -->
+        <div class="tabs">
+            <div class="tab active" onclick="showEmail('order')">
+                ✅ Order Confirmation
+            </div>
+            <div class="tab" onclick="showEmail('delivery')">
+                📦 Delivery Notice
+            </div>
+            <div class="tab" onclick="showEmail('payment')">
+                💰 Payment Receipt
+            </div>
+        </div>
+
+        <!-- ORDER CONFIRMATION EMAIL -->
+        <div class="email-preview active" id="orderEmail">
+            <div class="email-meta">
+                <p><span>From:</span> noreply@nasieku-store.com</p>
+                <p><span>To:</span> customer@email.com</p>
+                <p><span>Subject:</span> ✅ Order Confirmed — #NS2026001</p>
+                <p><span>Date:</span> Monday, 11 May 2026, 11:08 AM</p>
+            </div>
+            <div class="email-body">
+                <div class="email-header-banner">
+                    <div class="store-logo"><span>N</span></div>
+                    <h2>Nasieku Store</h2>
+                    <p>Shop Everything, Anywhere!</p>
+                </div>
+                <div class="email-content">
+                    <div class="status-icon">✅</div>
+                    <h3>Your Order is Confirmed!</h3>
+                    <p>Dear Customer, thank you for shopping at <strong>Nasieku Store!</strong> We are excited to let you know that your order has been successfully placed and is being processed.</p>
+
+                    <div class="order-details">
+                        <h4>📋 Order Details — #NS2026001</h4>
+                        <div class="order-row">
+                            <span>Summer Dress</span>
+                            <span>KSH 1,500</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Smartphone</span>
+                            <span>KSH 25,000</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Sports Shoes</span>
+                            <span>KSH 3,500</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Delivery Fee</span>
+                            <span>KSH 200</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Total Amount</span>
+                            <span>KSH 30,200</span>
+                        </div>
+                    </div>
+
+                    <p>Your order will be delivered within <strong>2-3 business days.</strong> We will send you another email when your order is out for delivery!</p>
+
+                    <a href="#" class="action-btn">📦 Track My Order</a>
+                </div>
+                <div class="email-footer">
+                    <p>© 2026 Nasieku Store. All rights reserved.</p>
+                    <p>You received this email because you placed an order with us.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DELIVERY EMAIL -->
+        <div class="email-preview" id="deliveryEmail">
+            <div class="email-meta">
+                <p><span>From:</span> noreply@nasieku-store.com</p>
+                <p><span>To:</span> customer@email.com</p>
+                <p><span>Subject:</span> 📦 Your Order is Out for Delivery!</p>
+                <p><span>Date:</span> Wednesday, 13 May 2026, 8:00 AM</p>
+            </div>
+            <div class="email-body">
+                <div class="email-header-banner">
+                    <div class="store-logo"><span>N</span></div>
+                    <h2>Nasieku Store</h2>
+                    <p>Shop Everything, Anywhere!</p>
+                </div>
+                <div class="email-content">
+                    <div class="status-icon">🚚</div>
+                    <h3>Your Delivery is On the Way!</h3>
+                    <p>Great news! Your order <strong>#NS2026001</strong> has left our warehouse and is now out for delivery. Expect your package to arrive <strong>today!</strong></p>
+
+                    <div class="delivery-steps">
+                        <div class="step">
+                            <div class="step-icon done">✅</div>
+                            <div class="step-text">
+                                <h4>Order Placed</h4>
+                                <p>Monday, 11 May 2026 — 11:08 AM</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon done">✅</div>
+                            <div class="step-text">
+                                <h4>Order Processed</h4>
+                                <p>Tuesday, 12 May 2026 — 9:00 AM</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon active">🚚</div>
+                            <div class="step-text">
+                                <h4>Out for Delivery</h4>
+                                <p>Wednesday, 13 May 2026 — 8:00 AM</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon pending">📦</div>
+                            <div class="step-text">
+                                <h4>Delivered</h4>
+                                <p>Pending...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>Please ensure someone is available at your delivery address to receive the package. If you miss the delivery our rider will call you!</p>
+
+                    <a href="#" class="action-btn">📞 Contact Rider</a>
+                </div>
+                <div class="email-footer">
+                    <p>© 2026 Nasieku Store. All rights reserved.</p>
+                    <p>You received this email because you placed an order with us.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAYMENT EMAIL -->
+        <div class="email-preview" id="paymentEmail">
+            <div class="email-meta">
+                <p><span>From:</span> noreply@nasieku-store.com</p>
+                <p><span>To:</span> customer@email.com</p>
+                <p><span>Subject:</span> 💰 Payment Received — Thank You!</p>
+                <p><span>Date:</span> Monday, 11 May 2026, 11:10 AM</p>
+            </div>
+            <div class="email-body">
+                <div class="email-header-banner">
+                    <div class="store-logo"><span>N</span></div>
+                    <h2>Nasieku Store</h2>
+                    <p>Shop Everything, Anywhere!</p>
+                </div>
+                <div class="email-content">
+                    <div class="status-icon">💰</div>
+                    <h3>Payment Received Successfully!</h3>
+                    <p>Dear Customer, we have successfully received your payment. Your transaction has been confirmed and your order is now being processed!</p>
+
+                    <div class="order-details">
+                        <h4>💳 Payment Details</h4>
+                        <div class="order-row">
+                            <span>Order Number</span>
+                            <span>#NS2026001</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Payment Method</span>
+                            <span>Mpesa</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Transaction Code</span>
+                            <span>QHJ7K9X2L1</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Date & Time</span>
+                            <span>11/05/2026 11:10 AM</span>
+                        </div>
+                        <div class="order-row">
+                            <span>Amount Paid</span>
+                            <span>KSH 30,200</span>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center;">
+                        <div class="payment-badge">✅ Payment Verified</div>
+                    </div>
+
+                    <p>Please keep this email as your payment receipt. If you have any questions about your payment contact us at <strong>support@nasieku-store.com</strong></p>
+
+                    <a href="#" class="action-btn">📋 View Full Receipt</a>
+                </div>
+                <div class="email-footer">
+                    <p>© 2026 Nasieku Store. All rights reserved.</p>
+                    <p>You received this email because you made a payment with us.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showEmail(type) {
+            // Hide all emails
+            document.querySelectorAll('.email-preview').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Show selected email
+            document.getElementById(type + 'Email').classList.add('active');
+
+            // Set active tab
+            event.target.classList.add('active');
+        }
+    </script>
+
+</body>
+</html>
