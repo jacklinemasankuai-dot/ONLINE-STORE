@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasieku General Store</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f0f4f8; }
+        .navbar {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white; padding: 15px 30px;
+            display: flex; justify-content: space-between;
+            align-items: center; position: sticky; top: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-circle {
+            width: 45px; height: 45px; background: white;
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .logo-circle span {
+            color: #e91e63; font-size: 1.5em;
+            font-weight: 900; font-family: Georgia, serif;
+        }
+        .logo-text h1 { font-size: 1.2em; }
+        .logo-text p { font-size: 0.75em; opacity: 0.9; }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-size: 0.9em; }
+        .nav-btn {
+            background: white; color: #e91e63;
+            padding: 8px 15px; border-radius: 20px;
+            font-weight: bold; cursor: pointer;
+            border: none; font-size: 0.9em;
+        }
+        .nav-btn.dark { background: #333; color: white; }
+        .hero {
+            background: linear-gradient(135deg, #e91e63, #ff5722, #ff9800);
+            color: white; padding: 60px 30px; text-align: center;
+        }
+        .hero h2 { font-size: 2.5em; margin-bottom: 10px; }
+        .hero p { font-size: 1.1em; opacity: 0.9; margin-bottom: 25px; }
+        .shop-btn {
+            background: white; color: #e91e63;
+            padding: 15px 35px; border-radius: 25px;
+            font-size: 1.1em; font-weight: bold; border: none; cursor: pointer;
+        }
+        .add-product-section {
+            background: white; margin: 25px 30px;
+            padding: 25px; border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .add-product-section h2 {
+            color: #e91e63; margin-bottom: 20px;
+            padding-bottom: 10px; border-bottom: 3px solid #e91e63;
+        }
+        .add-form {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;
+        }
+        .add-form input, .add-form select {
+            padding: 12px; border: 2px solid #e0e0e0;
+            border-radius: 8px; font-size: 0.9em; width: 100%;
+        }
+        .add-product-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white; padding: 12px 25px; border: none;
+            border-radius: 25px; font-size: 1em; cursor: pointer;
+            font-weight: bold; width: 100%; grid-column: span 3;
+        }
+        .categories { padding: 25px 30px 10px; }
+        .categories h2 { color: #333; margin-bottom: 15px; font-size: 1.5em; }
+        .category-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px; }
+        .category-btn {
+            background: white; padding: 10px 20px; border-radius: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1); cursor: pointer;
+            border: 2px solid transparent; font-size: 0.9em;
+            font-weight: bold; color: #333;
+        }
+        .category-btn.active {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+        }
+        .products-section { padding: 0 30px 30px; }
+        .products-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;
+        }
+        .products-header h2 { color: #333; font-size: 1.5em; }
+        .product-count { color: #888; font-size: 0.9em; }
+        .product-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+        }
+        .product-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1); transition: transform 0.2s;
+        }
+        .product-card:hover { transform: scale(1.02); }
+        .product-image {
+            background: linear-gradient(135deg, #f0f4f8, #e0e0e0);
+            height: 150px; display: flex;
+            align-items: center; justify-content: center; font-size: 4em;
+        }
+        .product-info { padding: 15px; }
+        .product-info h3 { color: #333; margin-bottom: 5px; font-size: 1em; }
+        .product-info p { color: #888; font-size: 0.85em; margin-bottom: 5px; }
+        .product-category-tag {
+            background: #fce4ec; color: #e91e63;
+            padding: 3px 10px; border-radius: 15px;
+            font-size: 0.75em; font-weight: bold;
+            display: inline-block; margin-bottom: 10px;
+        }
+        .product-footer { display: flex; justify-content: space-between; align-items: center; }
+        .price { color: #e91e63; font-weight: bold; font-size: 1.1em; }
+        .add-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white; border: none; padding: 8px 15px;
+            border-radius: 20px; cursor: pointer; font-size: 0.85em; font-weight: bold;
+        }
+        .no-products { text-align: center; padding: 40px; color: #888; grid-column: span 3; }
+        .cart-sidebar {
+            position: fixed; right: -350px; top: 0; width: 350px; height: 100%;
+            background: white; box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+            z-index: 200; transition: right 0.3s; padding: 20px; overflow-y: auto;
+        }
+        .cart-sidebar.open { right: 0; }
+        .cart-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;
+            padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;
+        }
+        .cart-header h2 { color: #e91e63; }
+        .close-cart {
+            background: #f0f4f8; border: none;
+            padding: 8px 12px; border-radius: 10px; cursor: pointer;
+        }
+        .cart-item {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .cart-item-name { font-size: 0.9em; color: #333; }
+        .cart-item-price { color: #e91e63; font-weight: bold; font-size: 0.9em; }
+        .remove-btn {
+            background: #f5576c; color: white; border: none;
+            padding: 4px 10px; border-radius: 10px; cursor: pointer; font-size: 0.8em;
+        }
+        .cart-total {
+            background: #f0f4f8; padding: 15px;
+            border-radius: 10px; margin: 15px 0;
+        }
+        .cart-total h3 { display: flex; justify-content: space-between; color: #333; }
+        .checkout-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white; padding: 15px; border: none;
+            border-radius: 25px; font-size: 1em;
+            cursor: pointer; width: 100%; font-weight: bold;
+        }
+        .empty-cart { text-align: center; color: #888; padding: 30px; }
+        .success-toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%); background: #43e97b;
+            color: white; padding: 15px 30px; border-radius: 25px;
+            font-weight: bold; display: none; z-index: 300;
+        }
+        .badge {
+            background: #e91e63; color: white; border-radius: 50%;
+            padding: 2px 6px; font-size: 0.8em; font-weight: bold; margin-left: 5px;
+        }
+        footer { background: #333; color: white; text-align: center; padding: 20px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <div class="logo-circle"><span>N</span></div>
+            <div class="logo-text">
+                <h1>Nasieku Store</h1>
+                <p>Shop Everything, Anywhere!</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">🏠 Home</a>
+            <a href="#products">📦 Products</a>
+            <a href="contact.html">📞 Contact</a>
+            <span style="color:white; font-size:0.9em;" id="welcomeMsg"></span>
+            <button class="nav-btn" onclick="toggleCart()">
+                🛒 Cart <span class="badge" id="cartCount">0</span>
+            </button>
+            <button class="nav-btn dark" onclick="logout()" id="logoutBtn" style="display:none;">
+                🚪 Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h2>🛍️ Welcome to Nasieku Store!</h2>
+        <p>Your one stop shop for everything you need</p>
+        <button class="shop-btn" onclick="document.getElementById('products').scrollIntoView()">
+            🛒 Shop Now
+        </button>
+    </div>
+
+    <div class="add-product-section" id="addProductSection" style="display:none;">
+        <h2>➕ Add New Product</h2>
+        <div class="add-form">
+            <input type="text" id="productName" placeholder="Product Name e.g. Samsung TV">
+            <input type="number" id="productPrice" placeholder="Price in KSH e.g. 25000">
+            <select id="productCategory">
+                <option value="">Select Category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Food">Food</option>
+                <option value="Home">Home</option>
+                <option value="Beauty">Beauty</option>
+                <option value="Sports">Sports</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Books">Books</option>
+            </select>
+            <input type="text" id="productDesc" placeholder="Short description">
+            <input type="text" id="productIcon" placeholder="Emoji icon e.g. 📺">
+            <input type="number" id="productStock" placeholder="Stock quantity e.g. 10">
+            <button class="add-product-btn" onclick="addProduct()">
+                ➕ Add Product to Store
+            </button>
+        </div>
+    </div>
+
+    <div class="categories">
+        <h2>🗂️ Shop by Category</h2>
+        <div class="category-grid">
+            <div class="category-btn active" onclick="filterProducts('All', this)">🛍️ All</div>
+            <div class="category-btn" onclick="filterProducts('Electronics', this)">📱 Electronics</div>
+            <div class="category-btn" onclick="filterProducts('Fashion', this)">👗 Fashion</div>
+            <div class="category-btn" onclick="filterProducts('Food', this)">🍎 Food</div>
+            <div class="category-btn" onclick="filterProducts('Home', this)">🏠 Home</div>
+            <div class="category-btn" onclick="filterProducts('Beauty', this)">💄 Beauty</div>
+            <div class="category-btn" onclick="filterProducts('Sports', this)">🏋️ Sports</div>
+            <div class="category-btn" onclick="filterProducts('Gaming', this)">🎮 Gaming</div>
+            <div class="category-btn" onclick="filterProducts('Books', this)">📚 Books</div>
+        </div>
+    </div>
+
+    <div class="products-section" id="products">
+        <div class="products-header">
+            <h2>🔥 Featured Products</h2>
+            <span class="product-count" id="productCount">6 products</span>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 My Cart</h2>
+            <button class="close-cart" onclick="toggleCart()">✕ Close</button>
+        </div>
+        <div id="cartItems">
+            <div class="empty-cart">
+                <p>🛒 Your cart is empty!</p>
+                <p>Add some products to get started</p>
+            </div>
+        </div>
+        <div class="cart-total">
+            <h3>Total: <span id="cartTotal">KSH 0</span></h3>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">💳 Proceed to Checkout</button>
+    </div>
+
+    <div class="success-toast" id="successToast">✅ Product added to store!</div>
+
+    <footer>
+        <p>© 2026 Nasieku Store. All rights reserved. 🛍️</p>
+    </footer>
+
+    <script>
+        let defaultProducts = [
+    { id: 1, name: 'Summer Dress', price: 1500, category: 'Fashion', desc: 'Beautiful floral summer dress', icon: '👗' },
+    { id: 2, name: 'Smartphone', price: 25000, category: 'Electronics', desc: 'Latest android smartphone', icon: '📱' },
+    { id: 3, name: 'Sports Shoes', price: 3500, category: 'Sports', desc: 'Comfortable running shoes', icon: '👟' },
+    { id: 4, name: 'Headphones', price: 4000, category: 'Electronics', desc: 'Wireless bluetooth headphones', icon: '🎧' },
+    { id: 5, name: 'Handbag', price: 2500, category: 'Fashion', desc: 'Stylish leather handbag', icon: '👜' },
+    { id: 6, name: 'Smart Watch', price: 8000, category: 'Electronics', desc: 'Fitness tracking smart watch', icon: '⌚' },
+];
+
+// Load products from localStorage or use defaults
+let savedProducts = localStorage.getItem('storeProducts');
+let products;
+if (savedProducts) {
+    let parsed = JSON.parse(savedProducts);
+    // Merge saved with defaults to keep defaults always
+    let savedIds = parsed.map(p => p.id);
+    let missingDefaults = defaultProducts.filter(p => !savedIds.includes(p.id));
+    products = [...missingDefaults, ...parsed.filter(p => p.id > 6)];
+    // Save merged back
+    localStorage.setItem('storeProducts', JSON.stringify(products));
+} else {
+    products = defaultProducts;
+    localStorage.setItem('storeProducts', JSON.stringify(products));
+}
+let productIdCounter = products.length + 1;
+
+        let cart = [];
+        let currentCategory = 'All';
+
+        function renderProducts(category) {
+            const grid = document.getElementById('productGrid');
+            const filtered = category === 'All' ? products : products.filter(p => p.category === category);
+            document.getElementById('productCount').textContent = filtered.length + ' products';
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="no-products"><p style="font-size:3em;">🛍️</p><h3>No products in this category yet!</h3></div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <span class="product-category-tag">${product.category}</span>
+                        <p>${product.desc}</p>
+                        <div class="product-footer">
+                            <span class="price">KSH ${product.price.toLocaleString()}</span>
+                            <button class="add-btn" onclick="addToCart('${product.name}', ${product.price})">+ Add</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts(category, btn) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts(category);
+        }
+
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const desc = document.getElementById('productDesc').value;
+            const icon = document.getElementById('productIcon').value || '📦';
+            if (!name || !price || !category) {
+                alert('Please fill in product name, price and category!');
+                return;
+            }
+           products.push({
+    id: productIdCounter++,
+    name, price, category, desc, icon
+});
+
+// Save to localStorage
+localStorage.setItem('storeProducts', JSON.stringify(products));
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productDesc').value = '';
+            document.getElementById('productIcon').value = '';
+            document.getElementById('productStock').value = '';
+            const toast = document.getElementById('successToast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+            renderProducts(currentCategory);
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCart();
+            document.getElementById('cartSidebar').classList.add('open');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+            cartCount.textContent = cart.length;
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<div class="empty-cart"><p>🛒 Your cart is empty!</p></div>`;
+                cartTotal.textContent = 'KSH 0';
+                return;
+            }
+            let total = 0;
+            let html = '';
+            cart.forEach((item, index) => {
+                total += item.price;
+                html += `
+                    <div class="cart-item">
+                        <span class="cart-item-name">${item.name}</span>
+                        <span class="cart-item-price">KSH ${item.price.toLocaleString()}</span>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">✕</button>
+                    </div>`;
+            });
+            cartItems.innerHTML = html;
+            cartTotal.textContent = 'KSH ' + total.toLocaleString();
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('open');
+        }
+
+        function checkout() {
+            if (cart.length === 0) { alert('Your cart is empty!'); return; }
+            window.location.href = 'checkout.html';
+        }
+
+        function logout() {
+            window.location.href = 'login.html';
+        }
+
+        // Admin check
+        const isAdmin = window.location.search.includes('admin=true');
+        const section = document.getElementById('addProductSection');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const welcomeMsg = document.getElementById('welcomeMsg');
+
+        if (isAdmin) {
+            if (section) section.style.display = 'block';
+            if (logoutBtn) logoutBtn.style.display = 'block';
+            if (welcomeMsg) welcomeMsg.textContent = '👋 Admin';
+        }
+
+        // Redirect to login if not authenticated
+const isLoggedIn = window.location.search.includes('admin=true') || 
+                   window.location.search.includes('guest=true');
+if (!isLoggedIn) {
+    window.location.href = 'login.html';
+}
+
+renderProducts('All');
+    </script>
+
+</body>
+</html>

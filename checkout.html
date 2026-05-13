@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Nasieku Store</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-circle {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-circle span {
+            color: #e91e63;
+            font-size: 1.5em;
+            font-weight: 900;
+            font-family: Georgia, serif;
+        }
+        .logo-text h1 {
+            font-size: 1.2em;
+        }
+        .back-btn {
+            background: white;
+            color: #e91e63;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+        .container {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+        }
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .form-card h2 {
+            color: #e91e63;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e91e63;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #e91e63;
+            outline: none;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .section-title {
+            color: #333;
+            margin: 20px 0 15px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .payment-option {
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .payment-option:hover {
+            border-color: #e91e63;
+            background: #fce4ec;
+        }
+        .payment-option.selected {
+            border-color: #e91e63;
+            background: #fce4ec;
+        }
+        .payment-option .icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+        .payment-option p {
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #333;
+        }
+        .order-summary {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        .order-summary h2 {
+            color: #e91e63;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e91e63;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9em;
+        }
+        .order-item span:last-child {
+            color: #e91e63;
+            font-weight: bold;
+        }
+        .order-total {
+            background: #f0f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .order-total-row.final {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #e91e63;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+        .place-order-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        .place-order-btn:hover {
+            opacity: 0.9;
+        }
+        .secure-badge {
+            text-align: center;
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 10px;
+        }
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+        .success-overlay.show {
+            display: flex;
+        }
+        .success-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .success-box .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        .success-box h2 {
+            color: #43e97b;
+            margin-bottom: 10px;
+        }
+        .success-box p {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .success-box .order-num {
+            background: #f0f4f8;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #e91e63;
+            margin-bottom: 20px;
+        }
+        .continue-btn {
+            background: linear-gradient(135deg, #e91e63, #ff5722);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <div class="logo-circle">
+                <span>N</span>
+            </div>
+            <div class="logo-text">
+                <h1>Nasieku Store</h1>
+            </div>
+        </div>
+        <a href="index.html" class="back-btn">🛍️ Continue Shopping</a>
+    </div>
+
+    <div class="container">
+
+        <!-- CHECKOUT FORM -->
+        <div class="form-card">
+            <h2>📦 Delivery Information</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="firstName" placeholder="Enter first name">
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="lastName" placeholder="Enter last name">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter email address">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="phone" placeholder="Enter phone number">
+            </div>
+
+            <div class="form-group">
+                <label>Delivery Address</label>
+                <input type="text" id="address" placeholder="Enter delivery address">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" id="city" placeholder="Enter city">
+                </div>
+                <div class="form-group">
+                    <label>County</label>
+                    <select id="county">
+                        <option value="">Select County</option>
+                        <option>Nairobi</option>
+                        <option>Mombasa</option>
+                        <option>Kisumu</option>
+                        <option>Nakuru</option>
+                        <option>Eldoret</option>
+                        <option>Kajiado</option>
+                        <option>Machakos</option>
+                        <option>Kiambu</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-title">💳 Payment Method</div>
+
+            <div class="payment-options">
+                <div class="payment-option selected" onclick="selectPayment(this)">
+                    <div class="icon">📱</div>
+                    <p>Mpesa</p>
+                </div>
+                <div class="payment-option" onclick="selectPayment(this)">
+                    <div class="icon">💵</div>
+                    <p>Cash on Delivery</p>
+                </div>
+                <div class="payment-option" onclick="selectPayment(this)">
+                    <div class="icon">🏦</div>
+                    <p>Bank Transfer</p>
+                </div>
+                <div class="payment-option" onclick="selectPayment(this)">
+                    <div class="icon">💳</div>
+                    <p>Card Payment</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="order-summary">
+            <h2>🛒 Order Summary</h2>
+
+            <div class="order-item">
+                <span>Summer Dress</span>
+                <span>KSH 1,500</span>
+            </div>
+            <div class="order-item">
+                <span>Smartphone</span>
+                <span>KSH 25,000</span>
+            </div>
+            <div class="order-item">
+                <span>Sports Shoes</span>
+                <span>KSH 3,500</span>
+            </div>
+
+            <div class="order-total">
+                <div class="order-total-row">
+                    <span>Subtotal</span>
+                    <span>KSH 30,000</span>
+                </div>
+                <div class="order-total-row">
+                    <span>Delivery Fee</span>
+                    <span>KSH 200</span>
+                </div>
+                <div class="order-total-row final">
+                    <span>Total</span>
+                    <span>KSH 30,200</span>
+                </div>
+            </div>
+
+            <button class="place-order-btn" onclick="placeOrder()">
+                ✅ Place Order
+            </button>
+            <div class="secure-badge">
+                🔒 Secure & Safe Checkout
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SUCCESS OVERLAY -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-box">
+            <div class="icon">🎉</div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for shopping at Nasieku Store!</p>
+            <div class="order-num">
+                Order #NS2026001
+            </div>
+            <p>Your order will be delivered within <strong>2-3 business days</strong></p>
+            <br>
+            <button class="continue-btn" onclick="window.location.href='index.html'">
+                🛍️ Continue Shopping
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function placeOrder() {
+            const firstName = document.getElementById('firstName').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+
+            if (!firstName || !phone || !address) {
+                alert('Please fill in your name, phone and address!');
+                return;
+            }
+
+            document.getElementById('successOverlay').classList.add('show');
+        }
+    </script>
+
+</body>
+</html>
